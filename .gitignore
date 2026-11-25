@@ -1,0 +1,11 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+.env
+.DS_Store

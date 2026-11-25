@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+web/build
+web/.svelte-kit
+server/backups
+*.db
+*.db-wal
+*.db-shm
+.git
+.env

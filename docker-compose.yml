@@ -1,0 +1,27 @@
+services:
+  reshape:
+    build: .
+    image: reshape:latest
+    container_name: reshape
+    restart: unless-stopped
+    ports:
+      # 默认只绑本机回环，外部访问走反代/tailscale serve（要直接暴露改 ${BIND:-127.0.0.1}）
+      - '${BIND:-127.0.0.1}:${PORT:-3000}:3000'
+    environment:
+      # 必填：node server/scripts/hash-password.ts '你的密码'
+      RESHAPE_PASSWORD_HASH: ${RESHAPE_PASSWORD_HASH:?请先在 .env 里设置 RESHAPE_PASSWORD_HASH}
+      TZ_APP: ${TZ_APP:-Asia/Shanghai}
+      # 仅在内网用 http 调试时设 1，上公网/HTTPS 必须保持 0
+      RESHAPE_INSECURE_COOKIE: ${RESHAPE_INSECURE_COOKIE:-0}
+      # 放在可信反代后面时设 1，登录限速才按真实 IP 计数
+      RESHAPE_TRUST_PROXY: ${RESHAPE_TRUST_PROXY:-0}
+    volumes:
+      - reshape-data:/data
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  reshape-data:

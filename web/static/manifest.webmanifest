@@ -1,0 +1,9 @@
+{
+  "name": "Reshape 健康重塑",
+  "short_name": "Reshape",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef0f2",
+  "theme_color": "#eef0f2",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
