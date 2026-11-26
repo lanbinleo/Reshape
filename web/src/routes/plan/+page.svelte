@@ -132,7 +132,7 @@
 	}
 
 	const sug = (e: Exercise) =>
-		`${e.progression.load_kg != null ? e.progression.load_kg + 'kg × ' : ''}${e.progression.target_low}–${e.progression.target_high}${e.load_type === 'timed' ? ' 秒' : ' 次'}`;
+		`${e.progression.load_kg != null ? e.progression.load_kg + 'kg × ' : ''}${e.progression.target_low}–${e.progression.target_high}${e.load_type === 'timed' ? ' 秒' : e.load_type === 'minutes' ? ' 分钟' : ' 次'}`;
 	const groups = $derived(Object.entries(MUSCLE_LABEL).map(([m, t]) => ({ t, list: exs.filter((e) => e.muscle === m) })));
 </script>
 

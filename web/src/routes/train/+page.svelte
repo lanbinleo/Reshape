@@ -36,7 +36,7 @@
 	const doneSets = (pos: number) => (w?.sets ?? []).filter((s) => s.position === pos).sort((a, b) => a.set_index - b.set_index);
 	const curSets = $derived(we ? doneSets(we.position) : []);
 	const timed = $derived(ex?.load_type === 'timed');
-	const unit = $derived(timed ? '秒' : '次');
+	const unit = $derived(timed ? '秒' : ex?.load_type === 'minutes' ? '分钟' : '次');
 
 	// 切换动作时重置输入为建议值
 	$effect(() => {
@@ -152,7 +152,7 @@
 				</div>
 				<div style="text-align:right">
 					<span class="pill {c.change === 'up' ? '' : c.change === 'down' ? 'red' : 'violet'}">{changeLabel[c.change]}</span>
-					<div class="label" style="margin-top:4px">{sugText(c.to, exMap[c.exercise_id]?.load_type === 'timed' ? '秒' : '次')}</div>
+					<div class="label" style="margin-top:4px">{sugText(c.to, ({ timed: '秒', minutes: '分钟' } as Record<string, string>)[exMap[c.exercise_id]?.load_type] ?? '次')}</div>
 				</div>
 			</div>
 		{/each}
@@ -194,7 +194,7 @@
 				<span class="num">{it.position}</span>
 				<div style="flex:1">
 					<div class="h2" style="margin:0">{it.exercise.name}</div>
-					<div class="label">{it.exercise.sets} 组 · {sugText(it.exercise.progression, it.exercise.load_type === 'timed' ? '秒' : '次')}</div>
+					<div class="label">{it.exercise.sets} 组 · {sugText(it.exercise.progression, ({ timed: '秒', minutes: '分钟' } as Record<string, string>)[it.exercise.load_type] ?? '次')}</div>
 				</div>
 				{#if it.exercise.progression.in_transition}<span class="pill yellow">升档过渡</span>{/if}
 			</div>
@@ -241,9 +241,9 @@
 				</div>
 			{/if}
 			<div class="stepper">
-				<button onclick={() => (reps = Math.max(0, reps - 1))}>−</button>
+				<button onclick={() => (reps = Math.max(0, reps - (ex.load_type === 'minutes' ? 5 : 1)))}>−</button>
 				<div><span class="big">{reps}</span><span class="unit">{unit}</span></div>
-				<button onclick={() => (reps += 1)}>+</button>
+				<button onclick={() => (reps += ex.load_type === 'minutes' ? 5 : 1)}>+</button>
 			</div>
 
 			<button class="btn block done-btn" onclick={() => logSet(null)}>✓ 完成本组</button>

@@ -7,9 +7,9 @@ import { badRequest, conflict, notFound } from '../lib/errors.ts';
 import { nowISO } from '../lib/time.ts';
 import { getExercise, listExercises, listTemplates } from '../repo.ts';
 
-const kind = z.enum(['compound', 'isolation', 'lower_light', 'core_timed']);
-const muscle = z.enum(['back', 'chest', 'shoulder', 'legs', 'glutes', 'arms', 'core']);
-const loadType = z.enum(['machine', 'dumbbell', 'bodyweight', 'timed']);
+const kind = z.enum(['compound', 'isolation', 'lower_light', 'core_timed', 'cardio']);
+const muscle = z.enum(['back', 'chest', 'shoulder', 'legs', 'glutes', 'arms', 'core', 'cardio']);
+const loadType = z.enum(['machine', 'dumbbell', 'bodyweight', 'timed', 'minutes']);
 
 const base = {
 	name: z.string().trim().min(1).max(40),

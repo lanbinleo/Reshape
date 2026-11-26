@@ -9,7 +9,8 @@ export const KIND_DEFAULTS: Record<ExerciseKind, { sets: number; rep_low: number
 	compound: { sets: 3, rep_low: 8, rep_high: 12, rest_sec: 120 },
 	isolation: { sets: 2, rep_low: 10, rep_high: 15, rest_sec: 75 },
 	lower_light: { sets: 3, rep_low: 12, rep_high: 20, rest_sec: 90 },
-	core_timed: { sets: 2, rep_low: 20, rep_high: 40, rest_sec: 60 }
+	core_timed: { sets: 2, rep_low: 20, rep_high: 40, rest_sec: 60 },
+	cardio: { sets: 1, rep_low: 20, rep_high: 40, rest_sec: 0 }
 };
 
 export function makeExercise(o: {
@@ -70,7 +71,16 @@ export const SEED_EXERCISES: Exercise[] = [
 	// 核心
 	E({ id: 'dead-bug', name: '死虫', kind: 'core_timed', muscle: 'core', load_type: 'timed', cue: '腰贴地，慢呼吸' }),
 	E({ id: 'plank', name: '平板支撑', kind: 'core_timed', muscle: 'core', load_type: 'timed', cue: '腰不适时换死虫' }),
-	E({ id: 'side-plank', name: '侧桥', kind: 'core_timed', muscle: 'core', load_type: 'timed', rep_low: 15, rep_high: 30, cue: '每侧计时' })
+	E({ id: 'side-plank', name: '侧桥', kind: 'core_timed', muscle: 'core', load_type: 'timed', rep_low: 15, rep_high: 30, cue: '每侧计时' }),
+	// 有氧（按分钟记录，每次 1 组）
+	E({ id: 'treadmill', name: '跑步机快走/慢跑', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', cue: '能说话但不能唱歌的强度' }),
+	E({ id: 'bike', name: '动感单车/固定单车', kind: 'cardio', muscle: 'cardio', load_type: 'minutes' }),
+	E({ id: 'elliptical', name: '椭圆机', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', cue: '对膝盖友好' }),
+	E({ id: 'rower', name: '划船机', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', rep_low: 10, rep_high: 20, cue: '腿先发力，再后仰拉手' }),
+	E({ id: 'stair-climber', name: '爬楼机', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', rep_low: 10, rep_high: 20 }),
+	E({ id: 'jump-rope', name: '跳绳', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', rep_low: 5, rep_high: 15 }),
+	E({ id: 'swim', name: '游泳', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', rep_low: 20, rep_high: 45 }),
+	E({ id: 'frisbee', name: '飞盘', kind: 'cardio', muscle: 'cardio', load_type: 'minutes', rep_low: 30, rep_high: 90, cue: '记录实际上场分钟数，先热身再冲刺' })
 ];
 
 export const SEED_TEMPLATES: Template[] = [
@@ -79,11 +89,11 @@ export const SEED_TEMPLATES: Template[] = [
 ];
 
 export const MUSCLE_LABEL: Record<Muscle, string> = {
-	back: '背', chest: '胸', shoulder: '肩', legs: '腿', glutes: '臀', arms: '手臂', core: '核心'
+	back: '背', chest: '胸', shoulder: '肩', legs: '腿', glutes: '臀', arms: '手臂', core: '核心', cardio: '有氧'
 };
 export const KIND_LABEL: Record<ExerciseKind, string> = {
-	compound: '复合', isolation: '孤立', lower_light: '轻负重/自重', core_timed: '计时'
+	compound: '复合', isolation: '孤立', lower_light: '轻负重/自重', core_timed: '计时', cardio: '有氧'
 };
 export const LOAD_LABEL: Record<LoadType, string> = {
-	machine: '器械', dumbbell: '哑铃', bodyweight: '自重', timed: '计时'
+	machine: '器械', dumbbell: '哑铃', bodyweight: '自重', timed: '计时', minutes: '分钟'
 };

@@ -36,6 +36,8 @@ export function progress(
 	});
 
 	if (sets.length === 0) return done({ ...state }, 'hold', '没有工作组记录');
+	// 有氧只记录时长，不做自动进阶
+	if (ex.load_type === 'minutes') return done({ ...state, miss_streak: 0 }, 'hold', '有氧按实际时长记录，不自动调整');
 
 	// 以最后一组实际重量为当前重量
 	const cur = sets[sets.length - 1].load_kg ?? state.load_kg;

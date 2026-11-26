@@ -29,7 +29,7 @@
 
 	// 切到自重/计时时清掉器械重量，避免写进 progression.load_kg
 	$effect(() => {
-		if (load_type === 'bodyweight' || load_type === 'timed') load = null;
+		if (load_type === 'bodyweight' || load_type === 'timed' || load_type === 'minutes') load = null;
 	});
 
 	const ok = $derived(name.trim() && sets >= 1 && rep_low >= 1 && rep_high >= rep_low);
@@ -53,8 +53,8 @@
 			<label class="field"><span class="label">类型</span>
 				<select bind:value={kind}>{#each Object.entries(KIND_LABEL) as [k, t]}<option value={k}>{t}</option>{/each}</select></label>
 			<label class="field"><span class="label">组数</span><input type="number" inputmode="numeric" bind:value={sets} /></label>
-			<label class="field"><span class="label">{load_type === 'timed' ? '秒数' : '次数'}下限</span><input type="number" inputmode="numeric" bind:value={rep_low} /></label>
-			<label class="field"><span class="label">{load_type === 'timed' ? '秒数' : '次数'}上限</span><input type="number" inputmode="numeric" bind:value={rep_high} /></label>
+			<label class="field"><span class="label">{load_type === 'timed' ? '秒数' : load_type === 'minutes' ? '分钟' : '次数'}下限</span><input type="number" inputmode="numeric" bind:value={rep_low} /></label>
+			<label class="field"><span class="label">{load_type === 'timed' ? '秒数' : load_type === 'minutes' ? '分钟' : '次数'}上限</span><input type="number" inputmode="numeric" bind:value={rep_high} /></label>
 			<label class="field"><span class="label">休息 秒</span><input type="number" inputmode="numeric" bind:value={rest_sec} /></label>
 			{#if load_type === 'machine' || load_type === 'dumbbell'}
 				<label class="field"><span class="label">当前重量 kg</span><input type="number" inputmode="decimal" step="0.5" bind:value={load} /></label>

@@ -47,10 +47,10 @@ export interface Dashboard {
 	warnings: ('fast_loss' | 'muscle_drop')[];
 }
 
-export type ExerciseKind = 'compound' | 'isolation' | 'lower_light' | 'core_timed';
-export type Muscle = 'back' | 'chest' | 'shoulder' | 'legs' | 'glutes' | 'arms' | 'core';
+export type ExerciseKind = 'compound' | 'isolation' | 'lower_light' | 'core_timed' | 'cardio';
+export type Muscle = 'back' | 'chest' | 'shoulder' | 'legs' | 'glutes' | 'arms' | 'core' | 'cardio';
 
-export type LoadType = 'machine' | 'dumbbell' | 'bodyweight' | 'timed';
+export type LoadType = 'machine' | 'dumbbell' | 'bodyweight' | 'timed' | 'minutes';
 
 export interface Suggestion {
 	load_kg: number | null;

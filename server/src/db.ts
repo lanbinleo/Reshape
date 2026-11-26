@@ -18,9 +18,9 @@ CREATE TABLE IF NOT EXISTS body_entry (
 CREATE TABLE IF NOT EXISTS exercise (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK (kind IN ('compound','isolation','lower_light','core_timed')),
-  muscle TEXT NOT NULL CHECK (muscle IN ('back','chest','shoulder','legs','glutes','arms','core')),
-  load_type TEXT NOT NULL CHECK (load_type IN ('machine','dumbbell','bodyweight','timed')),
+  kind TEXT NOT NULL CHECK (kind IN ('compound','isolation','lower_light','core_timed','cardio')),
+  muscle TEXT NOT NULL CHECK (muscle IN ('back','chest','shoulder','legs','glutes','arms','core','cardio')),
+  load_type TEXT NOT NULL CHECK (load_type IN ('machine','dumbbell','bodyweight','timed','minutes')),
   load_steps TEXT,
   sets INTEGER NOT NULL,
   rep_low INTEGER NOT NULL,
@@ -155,7 +155,9 @@ export function openDb(path: string): DatabaseSync {
 	db.exec(SCHEMA);
 	// 基线：当前 SCHEMA 即 v1。以后加字段走 MIGRATIONS，不要只改 SCHEMA（IF NOT EXISTS 不会升级旧库）
 	if (Number((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version ?? 0) === 0) {
-		db.exec('PRAGMA user_version = 1');
+		// 全新空库直接按当前 SCHEMA（v2）建好；有数据的老库从 v1 起迁移
+		const { n } = db.prepare('SELECT COUNT(*) AS n FROM exercise').get() as { n: number };
+		db.exec(`PRAGMA user_version = ${n === 0 ? 2 : 1}`);
 	}
 	migrate(db);
 	seed(db);
@@ -172,7 +174,49 @@ function ensureDefaults(db: DatabaseSync) {
 	).run(nowISO());
 }
 
+/** v2：exercise 的 CHECK 约束加入有氧（cardio / minutes），并给老库补上有氧种子动作 */
+function migrateV2(db: DatabaseSync) {
+	const cur = Number((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version ?? 0);
+	if (cur >= 2) return;
+	const row = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='exercise'").get() as { sql: string };
+	// SQLite 改不了 CHECK，只能重建表；重建期间必须关外键（事务内 PRAGMA 无效，所以放在事务外）
+	db.exec('PRAGMA foreign_keys = OFF');
+	try {
+		tx(db, () => {
+			if (!row.sql.includes("'cardio'")) {
+				const sql = row.sql
+					.replace(/CREATE TABLE "?exercise"?/, 'CREATE TABLE exercise_v2')
+					.replace("'core_timed')", "'core_timed','cardio')")
+					.replace("'core')", "'core','cardio')")
+					.replace("'timed')", "'timed','minutes')");
+				db.exec(sql);
+				db.exec('INSERT INTO exercise_v2 SELECT * FROM exercise');
+				db.exec('DROP TABLE exercise');
+				db.exec('ALTER TABLE exercise_v2 RENAME TO exercise');
+			}
+			const insEx = db.prepare(
+				`INSERT OR IGNORE INTO exercise (id,name,kind,muscle,load_type,load_steps,sets,rep_low,rep_high,rest_sec,substitute_id,paused,cue)
+				 VALUES (?,?,?,?,?,NULL,?,?,?,?,NULL,0,?)`
+			);
+			const insProg = db.prepare(
+				`INSERT OR IGNORE INTO progression_state (exercise_id,load_kg,target_low,target_high,in_transition,miss_streak,updated_at)
+				 VALUES (?,NULL,?,?,0,0,?)`
+			);
+			for (const e of SEED_EXERCISES.filter((e) => e.kind === 'cardio')) {
+				insEx.run(e.id, e.name, e.kind, e.muscle, e.load_type, e.sets, e.rep_low, e.rep_high, e.rest_sec, e.cue);
+				insProg.run(e.id, e.rep_low, e.rep_high, nowISO());
+			}
+			const bad = db.prepare('PRAGMA foreign_key_check').all();
+			if (bad.length) throw new Error('迁移 v2 外键校验失败');
+			db.exec('PRAGMA user_version = 2');
+		});
+	} finally {
+		db.exec('PRAGMA foreign_keys = ON');
+	}
+}
+
 function migrate(db: DatabaseSync) {
+	migrateV2(db);
 	const cur = Number((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version ?? 0);
 	for (const m of MIGRATIONS.filter((m) => m.version > cur).sort((a, b) => a.version - b.version)) {
 		tx(db, () => {
