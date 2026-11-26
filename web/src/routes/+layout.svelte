@@ -73,6 +73,6 @@
 		aside a.on { background: var(--ink); color: #fff; }
 		aside a.on::before { display: none; }
 		.brand { display: block; font-size: 22px; font-weight: 600; padding: 0 14px 24px; }
-		main { margin-left: 220px; padding: 40px 40px 60px; }
+		main { margin-left: calc(220px + max(0px, (100vw - 220px - 1080px) / 2)); margin-right: auto; padding: 40px 40px 60px; }
 	}
 </style>
