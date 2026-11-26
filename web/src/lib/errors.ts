@@ -11,6 +11,5 @@ export function errorText(e: unknown): string {
 		if (e.status === 409 && e.code === 'CONFLICT') return '已有一场训练没结束，先去训练页处理';
 		return e.message || '请求失败';
 	}
-	if (e instanceof TypeError) return '连不上服务器，检查网络后重试';
 	return (e as Error)?.message || '出错了，请重试';
 }

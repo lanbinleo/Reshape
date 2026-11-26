@@ -76,6 +76,7 @@ export function settingsRoutes(db: DatabaseSync) {
 	r.post('/push/test', async (c) => {
 		if (subscriptionCount(db) === 0) throw badRequest('还没有订阅设备，先在设置页开启通知');
 		const r2 = await sendToAll(db, { title: 'Reshape 测试通知', body: '看到这条说明推送链路是通的。', url: '/' });
+		if (r2.sent === 0) throw badRequest(r2.error ? `测试推送失败（${r2.error}）` : '订阅已失效，请关闭后重新开启通知');
 		return c.json(r2);
 	});
 

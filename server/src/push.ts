@@ -56,16 +56,18 @@ export function subscriptionCount(db: DatabaseSync): number {
 	return (db.prepare('SELECT COUNT(*) AS n FROM push_subscription').get() as { n: number }).n;
 }
 
-export async function sendToAll(db: DatabaseSync, payload: { title: string; body: string; url?: string }): Promise<{ sent: number; removed: number }> {
+export async function sendToAll(db: DatabaseSync, payload: { title: string; body: string; url?: string }): Promise<{ sent: number; removed: number; error?: string }> {
 	const subs = db.prepare('SELECT * FROM push_subscription').all() as Row[];
 	let sent = 0;
 	let removed = 0;
+	let error: string | undefined;
 	for (const s of subs) {
 		try {
 			await sendNotification(
 				{ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
 				JSON.stringify(payload),
-				{ TTL: 3600 }
+				// 推送服务（FCM/APNs）不通时别一直挂着，否则请求会被反代掐断，前端只看到「连不上服务器」
+				{ TTL: 3600, timeout: 10_000 }
 			);
 			sent++;
 		} catch (e: any) {
@@ -74,11 +76,12 @@ export async function sendToAll(db: DatabaseSync, payload: { title: string; body
 				removeSubscription(db, s.endpoint);
 				removed++;
 			} else {
-				console.warn('[push] 发送失败', e?.statusCode ?? e?.message);
+				error = e?.statusCode ? `推送服务返回 ${e.statusCode}` : `推送服务不可达：${e?.code ?? e?.message ?? '未知错误'}`;
+				console.warn('[push] 发送失败', error);
 			}
 		}
 	}
-	return { sent, removed };
+	return { sent, removed, error };
 }
 
 // —— 定时检查

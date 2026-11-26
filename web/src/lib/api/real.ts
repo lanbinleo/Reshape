@@ -3,11 +3,14 @@ import type { Api } from './mock';
 import { ApiError } from './mock';
 
 async function req<T>(method: string, path: string, body?: unknown, type = 'application/json'): Promise<T> {
+	// 只有 fetch 本身失败才算「连不上服务器」；其他 TypeError（如推送订阅失败）保留原始信息
 	const res = await fetch('/api' + path, {
 		method,
 		credentials: 'same-origin',
 		headers: body === undefined ? {} : { 'Content-Type': type },
 		body: body === undefined ? undefined : type === 'application/json' ? JSON.stringify(body) : (body as string)
+	}).catch(() => {
+		throw new ApiError(0, 'NETWORK', '连不上服务器，检查网络后重试');
 	});
 	if (!res.ok) {
 		const j = await res.json().catch(() => null);
